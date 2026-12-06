@@ -1,0 +1,1 @@
+{"name":"ig-wrapped","private":true,"type":"module","scripts":{"test":"node --test tests/all.test.mjs","start":"python3 -m http.server 4173"}}

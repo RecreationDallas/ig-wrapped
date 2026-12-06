@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Instagram Wrapped</title>
+<meta name="description" content="A year-end recap of your Instagram: posts, views, reach and time spent. Runs in your browser.">
+<meta name="theme-color" content="#1B1B1B">
+<link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<main id="setup">
+  <header class="top">
+    <span class="mark">Instagram Wrapped</span>
+    <span class="by">by Recreation</span>
+  </header>
+
+  <h1>Your year on Instagram, <span class="hl">in slides.</span></h1>
+  <p class="lede">Add what you have. Any one of the three is enough to make a recap, and everything is read on this device. Nothing is uploaded.</p>
+
+  <div class="row">
+    <label class="field">Year
+      <select id="year"></select>
+    </label>
+    <label class="field grow">Handle
+      <input id="handle" type="text" placeholder="@yourhandle" autocapitalize="none" autocomplete="off" spellcheck="false">
+    </label>
+  </div>
+
+  <!-- 1. Export -->
+  <section class="card" id="card-export">
+    <div class="card-head">
+      <h2>Your Instagram download</h2>
+      <span class="status" id="export-status">Not added</span>
+    </div>
+    <p>Posts, stories, likes, comments, DMs and new followers. Works for any account.</p>
+    <label class="btn">
+      <input id="export-file" type="file" accept=".zip,application/zip,application/json,.json" multiple hidden>
+      Choose the ZIP file
+    </label>
+    <div class="result" id="export-result" hidden></div>
+    <details>
+      <summary>How to get the file</summary>
+      <ol>
+        <li>In Instagram, open <b>Settings</b>, then <b>Accounts Center</b>.</li>
+        <li>Tap <b>Your information and permissions</b>, then <b>Export your information</b> (older versions say <b>Download your information</b>).</li>
+        <li>Choose <b>Export to device</b>.</li>
+        <li>Set the format to <b>JSON</b> (not HTML), the date range to <b>Last year</b> or <b>All time</b>, and media quality to <b>Low</b> so the file stays small.</li>
+        <li>Start the export. Instagram emails you when it is ready, usually within an hour, sometimes longer.</li>
+        <li>Download the ZIP and choose it here. If Instagram splits it into several ZIPs, select them all.</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- 2. API -->
+  <section class="card" id="card-api">
+    <div class="card-head">
+      <h2>Views and reach</h2>
+      <span class="status" id="api-status">Not connected</span>
+    </div>
+    <p>Views, reach, saves, shares and your top posts, straight from Instagram. Business and Creator accounts only.</p>
+    <div class="row">
+      <input id="token" class="grow" type="password" placeholder="Paste an access token" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button class="btn" id="connect" type="button">Connect</button>
+    </div>
+    <label class="field" id="account-pick" hidden>Account
+      <select id="account"></select>
+    </label>
+    <div class="result" id="api-result" hidden></div>
+    <details>
+      <summary>How to get a token</summary>
+      <ol>
+        <li>Go to <b>developers.facebook.com</b>, open <b>My Apps</b> and create an app (use case: <b>Other</b>, type: <b>Business</b>).</li>
+        <li>Add the <b>Instagram</b> product and open <b>API setup with Instagram login</b>.</li>
+        <li>Under <b>Generate access tokens</b>, add your Instagram account and log in. Approve the permissions.</li>
+        <li>Copy the token it shows and paste it here.</li>
+      </ol>
+      <p class="small">A token from the Graph API Explorer also works if it has <b>instagram_basic</b>, <b>instagram_manage_insights</b>, <b>pages_show_list</b> and <b>pages_read_engagement</b>. The token is used only in this tab and is gone when you close it.</p>
+    </details>
+  </section>
+
+  <!-- 3. Time -->
+  <section class="card" id="card-time">
+    <div class="card-head">
+      <h2>Time spent</h2>
+      <span class="status" id="time-status">Not added</span>
+    </div>
+    <p>Apple does not share Screen Time with websites, so show it a screenshot instead.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="shot" type="button" role="tab">Screenshot</button>
+      <button class="tab" data-tab="mac" type="button" role="tab">From a Mac</button>
+      <button class="tab" data-tab="type" type="button" role="tab">Type it in</button>
+    </div>
+
+    <div class="pane" data-pane="shot">
+      <label class="btn">
+        <input id="shot-file" type="file" accept="image/*" multiple hidden>
+        Choose screenshots
+      </label>
+      <details open>
+        <summary>Which screen to capture</summary>
+        <ol>
+          <li>On your iPhone open <b>Settings</b>, then <b>Screen Time</b>.</li>
+          <li>Tap <b>See All App &amp; Website Activity</b> and choose <b>Week</b> at the top.</li>
+          <li>Tap <b>Instagram</b> in the list. Take a screenshot of the page showing its <b>Daily Average</b>.</li>
+          <li>Go back, swipe the chart to an earlier week, and repeat. Up to four weeks is available.</li>
+        </ol>
+        <p class="small">On Android, or if Screen Time is off: in Instagram open <b>Your activity</b>, then <b>Time spent</b>, and screenshot that.</p>
+      </details>
+    </div>
+
+    <div class="pane" data-pane="mac" hidden>
+      <label class="btn">
+        <input id="mac-file" type="file" accept=".json,application/json" hidden>
+        Choose instagram-screentime.json
+      </label>
+      <details open>
+        <summary>How to make the file</summary>
+        <ol>
+          <li>Turn on <b>Share Across Devices</b> in Screen Time on both the iPhone and the Mac.</li>
+          <li>Give Terminal <b>Full Disk Access</b> in System Settings, under Privacy &amp; Security.</li>
+          <li>Run <code>python3 tools/screentime_export.py</code> from this project. It saves the file to Downloads.</li>
+        </ol>
+        <p class="small">This is the most accurate option: it reads the real minutes for each day instead of a weekly average.</p>
+      </details>
+    </div>
+
+    <div class="pane" data-pane="type" hidden>
+      <p class="small">Your daily average for Instagram, from Screen Time or from Instagram's own <b>Time spent</b> screen.</p>
+    </div>
+
+    <div class="result" id="time-result" hidden>
+      <div class="row tight">
+        <label class="field">Hours a day<input id="time-h" type="number" inputmode="numeric" min="0" max="24" value="0"></label>
+        <label class="field">Minutes<input id="time-m" type="number" inputmode="numeric" min="0" max="59" value="0"></label>
+      </div>
+      <p class="small" id="time-note"></p>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="build" type="button" disabled>Make my recap</button>
+    <button class="link" id="demo" type="button">See it with sample numbers</button>
+  </div>
+  <p class="small error" id="error" hidden></p>
+
+  <footer class="small">Not affiliated with Instagram or Meta. Open source, made by <a href="https://recreationdallas.com">Recreation</a>.</footer>
+</main>
+
+<section id="viewer" hidden>
+  <div class="progress" id="progress"></div>
+  <div class="stage">
+    <canvas id="slide" width="1080" height="1920"></canvas>
+    <button class="tap left" id="prev" type="button" aria-label="Previous slide"></button>
+    <button class="tap right" id="next" type="button" aria-label="Next slide"></button>
+  </div>
+  <div class="toolbar">
+    <button class="btn ghost" id="back" type="button">Edit</button>
+    <button class="btn ghost" id="format" type="button">Story 9:16</button>
+    <label class="check" id="dm-toggle" hidden><input id="dm-names" type="checkbox"> Names on DM slide</label>
+    <button class="btn ghost" id="save-all" type="button">Save all</button>
+    <button class="btn primary" id="share" type="button">Share</button>
+  </div>
+  <p class="small notes" id="notes" hidden></p>
+</section>
+
+<script src="vendor/zip.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

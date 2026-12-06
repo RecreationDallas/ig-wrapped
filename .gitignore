@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+*.zip
+instagram-screentime.json
+__pycache__/
